@@ -4,7 +4,7 @@ Build a few jobs, register them, run them, print a summary.
 """
 
 from executor import Executor
-from models import DataProcessingJob, EmailJob
+from models import DataProcessingJob, EmailJob, PriorityJob 
 from task_manager import TaskManager
 
 
@@ -14,11 +14,18 @@ def build_jobs():
         DataProcessingJob(2, "dataset_A"),
         EmailJob(3, "admin@example.com"),
         DataProcessingJob(4, "dataset_B"),
+        PriorityJob(5, "Security alert", priority=1),
+        PriorityJob(6, "Weekly report", priority=5),
     ]
 
 
+def by_priority(job):
+    """Sort key: PriorityJobs by their priority; other jobs default to 3."""
+    return getattr(job, "priority", 3)
+
+
 if __name__ == "__main__":
-    jobs = build_jobs()
+    jobs = sorted(build_jobs(), key=by_priority)
 
     manager = TaskManager()
     for job in jobs:

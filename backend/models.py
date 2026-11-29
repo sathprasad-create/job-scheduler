@@ -47,3 +47,20 @@ class DataProcessingJob(Job):
     def execute(self) -> None:
         print(f"Processing dataset {self.dataset}...")
         self.mark_done()
+
+
+class PriorityJob(Job):
+    """Child class: a job with a priority (1 = highest)."""
+
+    def __init__(self, job_id: int, description: str, priority: int = 3) -> None:
+        super().__init__(job_id, description)
+        if not 1 <= priority <= 5:
+            raise ValueError("priority must be between 1 (highest) and 5 (lowest)")
+        self.priority = priority
+
+    def execute(self) -> None:
+        print(f"[P{self.priority}] Running priority job: {self.description}...")
+        self.mark_done()
+
+    def __repr__(self) -> str:
+        return f"<PriorityJob id={self.job_id} p={self.priority} status={self.status}>"
