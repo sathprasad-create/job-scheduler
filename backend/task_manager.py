@@ -20,4 +20,9 @@ class TaskManager:
         return self.jobs_by_status
 
     def get_jobs_by_status(self, status: str) -> List[Job]:
-        return list(self.jobs_by_status.get(status, []))
+            result = []
+            for job_list in self.jobs_by_status.values():
+                for job in job_list:
+                    if job.status == status:
+                        result.append(job)
+            return result
