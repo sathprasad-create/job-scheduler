@@ -4,7 +4,10 @@ Defines the Job hierarchy (parent + child classes).
 Polymorphism: each subclass implements its own execute().
 """
 
+import random 
 import time
+
+from errors import JobExecutionError
 from datetime import datetime
 from typing import List, Optional
 
@@ -96,3 +99,32 @@ class PriorityJob(Job):
 
     def __repr__(self) -> str:
         return f"<PriorityJob id={self.job_id} p={self.priority} status={self.status}>"
+
+
+class RetryableJob(Job):
+    """Child class: retries its work up to max_attempts times before giving up."""
+
+    def __init__(self, job_id: int, description: str, max_attempts: int = 3,
+                 fail_rate: float = 0.5) -> None:
+        super().__init__(job_id, description)
+        self.max_attempts = max_attempts
+        self.fail_rate = fail_rate
+        self.attempts = 0
+
+    def _try_once(self) -> None:
+        """Simulates work that sometimes fails (e.g. a flaky network call)."""
+        if random.random() < self.fail_rate:
+            raise JobExecutionError(self.job_id, "temporary failure")
+
+    def execute(self) -> None:
+        for attempt in range(1, self.max_attempts + 1):        
+            self.attempts = attempt
+            try:
+                self._try_once()
+                print(f"Retryable job {self.job_id} succeeded on attempt {attempt}")
+                self.mark_done()
+                return                                   
+            except JobExecutionError as e:
+                self.log(f"attempt {attempt} failed: {e}")
+                time.sleep(0.2 * attempt)              # wait a little longer each time
+        raise JobExecutionError(self.job_id, f"gave up after {self.max_attempts} attempts")   
