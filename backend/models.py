@@ -4,6 +4,9 @@ Defines the Job hierarchy (parent + child classes).
 Polymorphism: each subclass implements its own execute().
 """
 
+from datetime import datetime
+from typing import List
+
 
 class Job:
     """Parent/base class shared by all job types."""
@@ -12,13 +15,25 @@ class Job:
         self.job_id = job_id
         self.description = description
         self.status = "pending"
+        self.__logs: List[str] = []
+        self.log("created")
 
     def execute(self) -> None:
         """Must be overridden by subclasses."""
         raise NotImplementedError("Each job must implement its own execution logic.")
 
+    def log(self, message: str) -> None:
+        """Add a log entry with a timestamp."""
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        self.__logs.append(f"[{timestamp}] {message}")
+
+    def get_logs(self) -> List[str]:
+        """Return a copy of the logs."""
+        return self.__logs.copy()
+
     def mark_done(self) -> None:
         self.status = "completed"
+        self.log("completed")
 
     def __repr__(self) -> str:
         return f"<Job id={self.job_id} status={self.status} desc='{self.description}'>"
