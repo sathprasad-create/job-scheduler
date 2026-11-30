@@ -4,19 +4,27 @@ Build a few jobs, register them, run them, print a summary.
 """
 
 from executor import Executor
-from models import DataProcessingJob, EmailJob, PriorityJob
+from job_factory import JobFactory
 from task_manager import TaskManager
 
 
+JOB_CONFIG = [
+    {"type": "email", "job_id": 1, "recipient": "user@example.com"},
+    {"type": "data", "job_id": 2, "dataset": "dataset_A"},
+    {"type": "email", "job_id": 3, "recipient": "admin@example.com"},
+    {"type": "data", "job_id": 4, "dataset": "dataset_B"},
+    {"type": "priority", "job_id": 5, "description": "Security alert", "priority": 1},
+    {"type": "priority", "job_id": 6, "description": "Weekly report", "priority": 5},
+]
+
+
 def build_jobs():
-    return [
-        EmailJob(1, "user@example.com"),
-        DataProcessingJob(2, "dataset_A"),
-        EmailJob(3, "admin@example.com"),
-        DataProcessingJob(4, "dataset_B"),
-        PriorityJob(5, "Security alert", priority=1),
-        PriorityJob(6, "Weekly report", priority=5),
-    ]
+    jobs = []
+    for config in JOB_CONFIG:
+        settings = dict(config)                       
+        job_type = settings.pop("type")                
+        jobs.append(JobFactory.create(job_type, **settings))  
+    return jobs
 
 
 def by_priority(job):
