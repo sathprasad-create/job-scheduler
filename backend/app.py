@@ -4,7 +4,7 @@ Build a few jobs, register them, run them, print a summary.
 """
 
 from executor import Executor
-from models import DataProcessingJob, EmailJob, PriorityJob 
+from models import DataProcessingJob, EmailJob, PriorityJob
 from task_manager import TaskManager
 
 
@@ -36,3 +36,9 @@ if __name__ == "__main__":
     print("\n=== SUMMARY ===")
     print(f"Pending:   {len(manager.get_jobs_by_status('pending'))}")
     print(f"Completed: {len(manager.get_jobs_by_status('completed'))}")
+
+    print("\n=== JOB LOGS ===")
+    for job in jobs:
+        print(f"Job {job.job_id}:")
+        for entry in job.get_logs():
+            print(f"  {entry}")
