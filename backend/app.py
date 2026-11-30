@@ -15,6 +15,7 @@ JOB_CONFIG = [
     {"type": "data", "job_id": 4, "dataset": "dataset_B"},
     {"type": "priority", "job_id": 5, "description": "Security alert", "priority": 1},
     {"type": "priority", "job_id": 6, "description": "Weekly report", "priority": 5},
+    {"type": "retryable", "job_id": 7, "description": "Retryable task", "max_attempts": 3, "fail_rate": 0.5},  
 ]
 
 

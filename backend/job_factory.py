@@ -4,7 +4,7 @@ Factory: creates the right Job subclass from a type name, so callers
 never need to know the concrete classes.
 """
 
-from models import DataProcessingJob, EmailJob, Job, PriorityJob
+from models import DataProcessingJob, EmailJob, Job, PriorityJob, RetryableJob
 
 
 class JobFactory:
@@ -12,6 +12,7 @@ class JobFactory:
         "email": EmailJob,
         "data": DataProcessingJob,
         "priority": PriorityJob,
+        "retryable": RetryableJob,
     }
 
     @classmethod
