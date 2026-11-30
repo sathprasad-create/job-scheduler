@@ -1,24 +1,21 @@
 /**
- * server.js — Minimal Express API that runs backend/app.py and returns stdout.
+ * server.js — Express API. The route logic lives in controllers/jobController.js.
  */
 const express = require('express');
-const { exec } = require('child_process');
 const cors = require('cors');
-const path = require('path');
+const { runJobs } = require('./controllers/jobController');
 
 const app = express();
 const PORT = 3000;
 
 app.use(cors());
+app.get('/', runJobs);
 
-app.get('/', (req, res) => {
-  const cwd = path.join(__dirname, 'backend');
-  exec('python app.py', { cwd }, (error, stdout, stderr) => {
-    if (error) return res.status(500).send('Error running Python script');
-    res.type('text/plain').send(stdout.trim());
+// Only start listening when run directly (node server.js), not when a test imports it.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Node server running at http://localhost:${PORT}`);
   });
-});
+}
 
-app.listen(PORT, () => {
-  console.log(`Node server running at http://localhost:${PORT}`);
-});
+module.exports = app;
