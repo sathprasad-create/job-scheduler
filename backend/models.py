@@ -4,8 +4,9 @@ Defines the Job hierarchy (parent + child classes).
 Polymorphism: each subclass implements its own execute().
 """
 
+import time
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 
 class Job:
@@ -16,6 +17,8 @@ class Job:
         self.description = description
         self.status = "pending"
         self.__logs: List[str] = []
+        self.started_at: Optional[float] = None
+        self.ended_at: Optional[float] = None
         self.log("created")
 
     def execute(self) -> None:
@@ -30,6 +33,20 @@ class Job:
     def get_logs(self) -> List[str]:
         """Return a copy of the logs."""
         return self.__logs.copy()
+
+    def start(self) -> None:
+        self.started_at = time.perf_counter()
+        self.log("started")
+
+    def end(self) -> None:
+        self.ended_at = time.perf_counter()
+        self.log(f"ended after {self.duration():.2f} seconds")
+
+    def duration(self) -> Optional[float]:
+        """Return the duration in seconds, or None if not completed."""
+        if self.started_at is None or self.ended_at is None:
+            return None
+        return self.ended_at - self.started_at
 
     def mark_done(self) -> None:
         self.status = "completed"

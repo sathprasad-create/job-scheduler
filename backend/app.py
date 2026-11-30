@@ -47,6 +47,6 @@ if __name__ == "__main__":
 
     print("\n=== JOB LOGS ===")
     for job in jobs:
-        print(f"Job {job.job_id}:")
+        print(f"Job {job.job_id} ({job.status}, {job.duration():.2f}s):")
         for entry in job.get_logs():
             print(f"  {entry}")

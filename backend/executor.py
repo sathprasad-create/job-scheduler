@@ -24,7 +24,7 @@ class Executor:
 
     def run_job(self, job: Job) -> None:
         try:
-            job.log ("started")
+            job.start()
             print(f"[{self._ts()}] Executing job {job.job_id} ({job.description})...")
             time.sleep(random.uniform(1, 3))
 
@@ -35,7 +35,9 @@ class Executor:
             print(f"[{self._ts()}] Completed job {job.job_id}.")
         except JobExecutionError as e:
             print(f"[{self._ts()}] Error in job {e.job_id}: {e}")
-            job.log (f"failed: {e}")
+            job.log(f"failed: {e}")
+        finally:
+            job.end()
 
     def run(self) -> None:
         threads: List[threading.Thread] = []
